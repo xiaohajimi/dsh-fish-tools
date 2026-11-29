@@ -20,7 +20,7 @@ import subprocess
 VBM = r"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 VM = "DSH_Screen"
 ENV = "export DISPLAY=:0; export XAUTHORITY=/run/user/1000/gdm/Xauthority; "
-INPUT_XY = (900, 915)      # QQ 输入行（1920x1080 下实测）
+INPUT_XY = (900, 795)      # 兜底值（1920x1080 实测）；实际按窗口几何动态算
 ENTER = ["1c", "9c"]        # Enter down/up
 CTRL_V = ["1d", "2e", "ae", "9d"]   # Ctrl down, V down, V up, Ctrl up
 
@@ -54,20 +54,39 @@ def send(text, enter=True, focus=True):
     c = vm()
     try:
         if focus:
-            # 激活 QQ 窗口（带聊天面板那个）
+            # 激活 QQ 主窗口：按"面积最大"选（几何尺寸每次都变，不能写死）
             ids = run(c, ENV + "xdotool search --class qq", t=30).split()
-            target = ""
+            target, best = "", -1
             for w in ids:
                 geo = run(c, ENV + "xdotool getwindowgeometry %s" % w, t=20)
-                if "Geometry" in geo and ("800x" in geo or "720x" in geo or "900x" in geo or "843x" in geo):
-                    target = w
-                    break
+                import re as _re
+                m = _re.search(r"Geometry: (\d+)x(\d+)", geo)
+                if m:
+                    area = int(m.group(1)) * int(m.group(2))
+                    if area > best:
+                        best, target = area, w
             target = target or (ids[-1] if ids else "")
             if target:
                 run(c, ENV + "xdotool windowactivate %s; sleep 0.6" % target, t=60)
-            # 点输入框（坐标已实测）
+            # 点输入框：按窗口几何动态算（窗口尺寸/位置每次启动都会变）
+            import re as _re
+            geo = run(c, ENV + "xdotool getwindowgeometry %s" % target, t=20)
+            scr = run(c, ENV + "xdotool getdisplaygeometry", t=20).split()
+            sw, sh = (int(scr[0]), int(scr[1])) if len(scr) >= 2 else (1920, 1080)
+            m = _re.search(r"Position: (\d+),(\d+).*?Geometry: (\d+)x(\d+)", geo, _re.S)
+            if m:
+                wx, wy, ww, wh = (int(m.group(i)) for i in range(1, 5))
+                # 输入文字行：窗口底部往上约 126px，水平约 44%
+                ix = int(wx + ww * 0.50)
+                iy = int(wy + wh - 165)
+            else:
+                ix, iy = INPUT_XY
+            # 越界钳制：VBox 会随窗口大小改 guest 分辨率，坐标必须落在屏内
+            ix = max(5, min(ix, sw - 5))
+            iy = max(5, min(iy, sh - 20))
+            print("     窗口 %d,%d %dx%d ｜ 屏幕 %dx%d ｜ 点击 %d,%d" % (wx, wy, ww, wh, sw, sh, ix, iy))
             run(c, ENV + "xdotool mousemove %d %d; sleep 0.3; xdotool click 1; sleep 0.8"
-                % INPUT_XY, t=60)
+                % (ix, iy), t=60)
 
         if is_ascii(text):
             vbox("keyboardputstring", text)
