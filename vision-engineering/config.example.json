@@ -1,0 +1,29 @@
+﻿{
+  "vm": {
+    "host": "127.0.0.1",
+    "ssh_port": 2222,
+    "user": "your-user",
+    "password": "CHANGE_ME_VM_PASSWORD",
+    "display": ":0",
+    "xauthority": "/run/user/1000/gdm/Xauthority"
+  },
+  "capture": {
+    "chat_zone": [640, 200, 1270, 700],
+    "input_xy": [900, 915],
+    "poll_interval_ms": 120,
+    "idle_frame_sec": 30,
+    "buffer_sec": 600
+  },
+  "models": {
+    "florence_dir": "models/Florence-2-large",
+    "glm_gguf": "models/glm-4.6v-flash-mxfp4.gguf",
+    "glm_mmproj": "models/mmproj-F16.gguf",
+    "glm_port": 8101,
+    "lmstudio_port": 1234
+  },
+  "limits": {
+    "vram_warn_percent": 85,
+    "max_image_side": 640,
+    "thinking_for_text": false
+  }
+}
