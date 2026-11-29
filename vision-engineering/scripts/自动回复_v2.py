@@ -28,8 +28,8 @@ from PIL import Image
 import paramiko
 
 ENV = "export DISPLAY=:0; export XAUTHORITY=/run/user/1000/gdm/Xauthority; "
-DETECT = (620, 190, 1290, 720)      # 聊天面板
-INPUT_XY = (900, 763)               # 输入框（1920x1080 实测）
+DETECT = (330, 90, 1000, 520)       # 聊天面板（1020x765 布局实测）
+INPUT_XY = (510, 575)               # 输入框兜底（1020x765 布局实测）
 SHOT_DIR = r"D:\\vision-work\_临时\自动回复"
 LOG = r"D:\\vision-work\日志\自动回复_v2.jsonl"
 MARGIN = 10
